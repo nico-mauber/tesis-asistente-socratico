@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Move-Item \"C:\\\\Users\\\\nmauber\\\\OneDrive - practia.uy\\\\Desktop\\\\Tesis\\\\arquitectura.html\" \"C:\\\\Users\\\\nmauber\\\\OneDrive - practia.uy\\\\Desktop\\\\Tesis\\\\docs\\\\arquitectura.html\" -Force)",
+      "Bash(Move-Item \"C:\\\\Users\\\\nmauber\\\\OneDrive - practia.uy\\\\Desktop\\\\Tesis\\\\descripcion.html\" \"C:\\\\Users\\\\nmauber\\\\OneDrive - practia.uy\\\\Desktop\\\\Tesis\\\\docs\\\\descripcion.html\" -Force)",
+      "Bash(Move-Item \"C:\\\\Users\\\\nmauber\\\\OneDrive - practia.uy\\\\Desktop\\\\Tesis\\\\diagrama.html\" \"C:\\\\Users\\\\nmauber\\\\OneDrive - practia.uy\\\\Desktop\\\\Tesis\\\\docs\\\\diagrama.html\" -Force)",
+      "Bash(rtk docker *)",
+      "Bash(venv\\\\Scripts\\\\python.exe -c \"import psycopg2; conn = psycopg2.connect\\(host='127.0.0.1', port=5432, user='socratic', password='socratic_dev', dbname='socratic_db'\\); print\\('OK'\\); conn.close\\(\\)\")",
+      "PowerShell($env:ANTHROPIC_API_KEY; [System.Environment]::GetEnvironmentVariable\\(\"ANTHROPIC_API_KEY\", \"User\"\\); [System.Environment]::GetEnvironmentVariable\\(\"ANTHROPIC_API_KEY\", \"Machine\"\\))",
+      "Bash(python -c \"import ast; [ast.parse\\(open\\(f, encoding='utf-8'\\).read\\(\\)\\) for f in ['app/config.py','app/agent/state.py','app/agent/prompts.py','app/agent/nodes.py','app/agent/graph.py','app/api/chat.py']]; print\\('sintaxis OK'\\)\")",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"from app.agent.graph import socratic_graph; print\\('grafo OK'\\)\")",
+      "Bash(./venv/Scripts/python.exe -c \"from app.agent.graph import socratic_graph; print\\('grafo OK'\\)\")",
+      "Bash(./venv/Scripts/python.exe -c \"import app.main; print\\('backend OK'\\)\")",
+      "Bash(./venv/Scripts/python.exe -c ' *)",
+      "Bash(./venv/Scripts/python.exe --version)",
+      "Bash(rtk npx *)",
+      "Bash(node -e \"const p=require\\('./package.json'\\);console.log\\('react',p.dependencies.react\\);console.log\\('tailwind',p.devDependencies.tailwindcss\\);console.log\\('typescript',p.devDependencies.typescript\\);console.log\\('vite',p.devDependencies.vite\\)\")"
+    ]
+  }
+}

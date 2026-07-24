@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura — Asistente Socrático de Estudio</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2028;
+    --panel-2: #232b36;
+    --accent: #4f9eff;
+    --accent-2: #7dd3fc;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --text: #e5e9f0;
+    --muted: #8b95a7;
+    --border: #2d3748;
+    --code: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 {
+    font-size: 2.2rem;
+    margin: 0 0 0.3rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle { color: var(--muted); margin-bottom: 2.5rem; font-size: 1.05rem; }
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+    color: var(--accent-2);
+  }
+  h3 {
+    font-size: 1.1rem;
+    color: var(--text);
+    margin: 1.5rem 0 0.5rem;
+  }
+  p, li { color: var(--text); }
+  code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    background: var(--panel-2);
+    color: var(--code);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.88rem;
+  }
+  pre code { background: none; padding: 0; color: var(--text); }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .layer {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+  }
+  .layer h4 {
+    margin: 0 0 0.4rem;
+    color: var(--accent-2);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .layer .stack { color: var(--muted); font-size: 0.88rem; }
+  .diagram {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    text-align: center;
+  }
+  .box {
+    display: inline-block;
+    background: var(--panel-2);
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    margin: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .box.accent { border-color: var(--accent-2); background: rgba(125, 211, 252, 0.08); }
+  .box.ok { border-color: var(--ok); background: rgba(74, 222, 128, 0.08); }
+  .box.warn { border-color: var(--warn); background: rgba(251, 191, 36, 0.08); }
+  .arrow {
+    color: var(--muted);
+    font-size: 1.5rem;
+    margin: 0 0.3rem;
+    vertical-align: middle;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--panel-2);
+    color: var(--accent-2);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+  }
+  tr:hover td { background: rgba(79, 158, 255, 0.04); }
+  .highlight {
+    background: rgba(79, 158, 255, 0.08);
+    border-left: 4px solid var(--accent);
+    padding: 0.8rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+  }
+  .highlight strong { color: var(--accent-2); }
+  .tag {
+    display: inline-block;
+    background: var(--panel-2);
+    color: var(--accent-2);
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    margin-right: 0.4rem;
+    border: 1px solid var(--border);
+  }
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: 0.8rem 0;
+  }
+  .flow-step .num {
+    background: var(--accent);
+    color: var(--bg);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .flow-step .body { flex: 1; }
+  .flow-step .body strong { color: var(--accent-2); }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Asistente Socrático de Estudio</h1>
+<p class="subtitle">Arquitectura técnica · RAG con filtrado por tema · Flujo socrático con LangGraph</p>
+
+<div class="panel">
+  <strong>Resumen ejecutivo.</strong> Chatbot por materia. Estudiante selecciona tema actual; el agente solo accede a documentos del tema seleccionado y los anteriores (conocimiento acumulativo). Pedagogía socrática con <em>routing por intención</em>: guía con preguntas en conceptos/problemas, responde directo en orientación, y tiene una válvula de escape (da la respuesta con explicación si el alumno se traba o la pide, y verifica comprensión). Filtrado de contexto a nivel de vector DB (no por prompt), por lo que es imposible fugar material de temas futuros.
+</div>
+
+<h2>1. Stack tecnológico</h2>
+
+<table>
+  <thead>
+    <tr><th>Capa</th><th>Tecnología</th><th>Versión</th><th>Razón</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Lenguaje backend</td><td><code>Python</code></td><td>3.11.4</td><td>Ecosistema RAG/LLM maduro</td></tr>
+    <tr><td>Framework API</td><td><code>FastAPI</code> + <code>Uvicorn</code></td><td>0.136.3 · 0.48.0</td><td>Async · streaming SSE nativo · OpenAPI auto</td></tr>
+    <tr><td>Orquestación agente</td><td><code>LangGraph</code></td><td>1.2.2</td><td>State machine explícito (retrieve → classify → routing). Persistencia nativa.</td></tr>
+    <tr><td>RAG primitives</td><td><code>LangChain</code> (+ <code>langchain-groq</code>)</td><td>1.3.2 · 1.1.2</td><td>Splitters, retrievers con filtro por metadata</td></tr>
+    <tr><td>Vector DB</td><td><code>Qdrant</code> (Docker)</td><td>cliente 1.18.0 · server latest</td><td>Filtrado por metadata performante (clave para topics)</td></tr>
+    <tr><td>Embeddings</td><td><code>sentence-transformers</code> + <code>PyTorch</code> · modelo <code>MiniLM-L12-v2</code></td><td>5.5.1 · 2.12.0</td><td>Local, gratis, CPU · 384 dims · multilingüe (español)</td></tr>
+    <tr><td>LLM</td><td><code>Groq</code> — <code>Llama 3.3 70B</code> (tutor) + <code>Llama 3.1 8B</code> (clasificador)</td><td>SDK 0.37.1</td><td>Free tier sin tarjeta · 70B razona, 8B clasifica barato</td></tr>
+    <tr><td>DB relacional</td><td><code>SQLite</code> (vía <code>SQLAlchemy</code>)</td><td>3.42.0 · ORM 2.0.50</td><td>Archivo local, sin servidor. Usuarios+rol, sesiones, mensajes, log de comprensión</td></tr>
+    <tr><td>Parser de documentos</td><td><code>PyMuPDF</code> + <code>python-docx</code></td><td>1.27.2 · 1.2.0</td><td>Extrae texto de PDF, Word (.docx) y texto (.txt/.md)</td></tr>
+    <tr><td>Frontend</td><td><code>React</code> + <code>Vite</code> + <code>TypeScript</code> + <code>Tailwind</code></td><td>18.3 · 6 · 5.7 · 3.4</td><td>PWA · chat con streaming SSE · responsive (Node 20.19)</td></tr>
+    <tr><td>Auth</td><td><code>JWT</code> (<code>python-jose</code> + <code>bcrypt</code>)</td><td>3.5 · 5.0</td><td>Registro/login · roles <code>student</code>/<code>professor</code> en el token</td></tr>
+    <tr><td>Validación / config</td><td><code>Pydantic</code> + <code>pydantic-settings</code></td><td>2.13.4 · 2.14.1</td><td>Schemas de la API y settings desde <code>.env</code></td></tr>
+    <tr><td>Observabilidad</td><td><code>LangSmith</code> (opcional)</td><td>—</td><td>Traces nativos de LangGraph — debug del flujo paso a paso</td></tr>
+    <tr><td>Deploy</td><td>Local (dev) · Render / Vercel / Qdrant Cloud (prod)</td><td>—</td><td>Free tier suficiente para tesis</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Diagrama de capas</h2>
+
+<div class="diagram">
+  <div>
+    <span class="box accent">React SPA · Chat UI · Selector de Tema</span>
+  </div>
+  <div class="arrow">↕ HTTPS / SSE</div>
+  <div>
+    <span class="box">FastAPI · /chat · /chat/progress · /topics · /auth · /admin</span>
+  </div>
+  <div class="arrow">↓</div>
+  <div>
+    <span class="box ok">LangGraph Agent (state machine socrático)</span>
+  </div>
+  <div class="arrow">↓</div>
+  <div>
+    <span class="box">Retriever con filtro <code>topic_order ≤ N</code></span>
+  </div>
+  <div class="arrow">↓</div>
+  <div>
+    <span class="box warn">Qdrant (chunks + metadata)</span>
+    <span class="box warn">SQLite (usuarios+rol, sesiones, comprensión)</span>
+  </div>
+  <hr>
+  <div style="color: var(--muted); font-size: 0.85rem;">Pipeline offline</div>
+  <div>
+    <span class="box">PDFs por tema</span>
+    <span class="arrow">→</span>
+    <span class="box">PyMuPDF parse</span>
+    <span class="arrow">→</span>
+    <span class="box">Splitter</span>
+    <span class="arrow">→</span>
+    <span class="box">Embedder local (MiniLM 384d)</span>
+    <span class="arrow">→</span>
+    <span class="box accent">Qdrant <code>{topic_order, topic_name}</code></span>
+  </div>
+</div>
+
+<h2>3. Decisión clave: filtrado por tema</h2>
+
+<div class="highlight">
+  <strong>Problema.</strong> Si el estudiante selecciona tema 2, el bot no debe poder ver material de los temas 3 o 4 — pero sí 1 y 2.
+  <br><br>
+  <strong>Solución.</strong> Cada chunk vectorizado lleva metadata <code>topic_order: int</code> al momento de ingestión. El retriever de Qdrant aplica filtro <code>topic_order ≤ selected</code> <em>antes</em> de la búsqueda semántica. Imposible de fugar por prompt — es un filtro a nivel de query del vector store.
+</div>
+
+<pre><code># Retrieval real (rag/retriever.py) — embeddings locales + query_points
+from qdrant_client.models import Filter, FieldCondition, Range
+from app.rag import embeddings
+
+response = client.query_points(
+    collection_name=settings.qdrant_collection,
+    query=embeddings.embed_query(user_question),   # vector local 384d
+    query_filter=Filter(
+        must=[FieldCondition(
+            key="topic_order",
+            range=Range(lte=selected_topic_order)
+        )]
+    ),
+    limit=6,
+    with_payload=True,
+)</code></pre>
+
+<h3>Payload de metadata por chunk</h3>
+<pre><code>{
+  "text": "…fragmento del apunte…",
+  "topic_order": 2,              // clave de filtrado
+  "topic_name": "Derivadas",
+  "source": "apunte_tema2.pdf"
+}</code></pre>
+
+<h2>4. Flujo socrático (LangGraph)</h2>
+
+<p>El agente es una máquina de estados. Cada turno: recupera contexto, <strong>clasifica la intención</strong> del mensaje y enruta al nodo adecuado. El routing es código determinista (no decisión del LLM), más predecible con modelos chicos.</p>
+
+<div class="diagram">
+  <span class="box">START</span>
+  <span class="arrow">→</span>
+  <span class="box accent">retrieve</span>
+  <span class="arrow">→</span>
+  <span class="box ok">classify</span>
+  <span class="box" style="border-color:#4b5563;color:#6b7280;">intent · score 0–3 · stuck · wants_answer</span>
+  <br><br>
+  <span class="arrow">↓ routing por intención ↓</span>
+  <br><br>
+  <span class="box warn">respond_socratic</span>
+  <span class="box warn">answer_oriented</span>
+  <span class="box warn">propose_exercise</span>
+  <span class="box warn">give_hint</span>
+  <span class="box warn">reveal_answer</span>
+  <span class="box warn">smalltalk</span>
+  <span class="arrow">→</span>
+  <span class="box">END</span>
+</div>
+
+<h3>Nodos</h3>
+<ul>
+  <li><strong>retrieve</strong> — Qdrant search con filtro <code>topic_order ≤ N</code></li>
+  <li><strong>classify</strong> (modelo 8B) — devuelve JSON <code>{intent, understanding 0–3, stuck, wants_answer}</code> mirando la conversación. Fusiona la vieja clasificación de intención con la evaluación de comprensión.</li>
+  <li><strong>respond_socratic</strong> — conceptos/problemas: guía con una pregunta foco (escalera: pregunta → más específica → analogía).</li>
+  <li><strong>answer_oriented</strong> — orientación/logística (objetivos, temario) o fuera de alcance: responde directo con un gancho.</li>
+  <li><strong>propose_exercise</strong> — ejercicio calibrado a los temas ya vistos; no lo resuelve.</li>
+  <li><strong>give_hint</strong> — alumno trabado: pista más fuerte (analogía / fragmento parcial), sin la respuesta completa.</li>
+  <li><strong>reveal_answer</strong> — <em>válvula de escape</em>: si se traba o pide la respuesta tras varios intentos, la da con explicación y verifica comprensión con una pregunta breve.</li>
+  <li><strong>smalltalk</strong> — saludos/confirmaciones: respuesta natural que reorienta al estudio.</li>
+</ul>
+
+<p style="color:var(--muted);font-size:0.9rem;">Regla transversal (en <code>BASE_RULES</code>): el agente nunca menciona PDFs, material, contexto ni citas <code>[n]</code> — usa ese conocimiento como propio. Y nunca pregunta sobre el acto de aprender; sus preguntas son sobre la materia.</p>
+
+<h3>State</h3>
+<pre><code>class SocraticState(TypedDict):
+    messages: list[BaseMessage]
+    topic_order: int               # tema seleccionado
+    topic_name: str
+    covered_topics: list[str]      # temas con order <= N (calibra ejercicios/nivel)
+    retrieved_chunks: list[dict]
+    understanding_score: int       # 0..3
+    turn_count: int
+    intent: str                    # orientation|out_of_scope|concept|problem|exercise_request|smalltalk
+    stuck: bool                    # se traba o se frustra
+    wants_answer: bool             # pide la respuesta directa</code></pre>
+
+<h2>5. Flujos clave</h2>
+
+<h3>5.1 Ingestión de documentos (offline)</h3>
+<div class="flow-step"><div class="num">1</div><div class="body"><strong>Admin sube PDFs</strong> al storage, agrupados por tema. Cada tema tiene <code>topic_order</code> definido (1, 2, 3...).</div></div>
+<div class="flow-step"><div class="num">2</div><div class="body"><strong>Pipeline batch</strong> (script Python o Celery worker): parse → chunk → embed → upsert en Qdrant con metadata.</div></div>
+<div class="flow-step"><div class="num">3</div><div class="body"><strong>Registry en Postgres</strong>: tabla <code>topics(id, materia_id, order, name)</code> y <code>documents(id, topic_id, s3_url, status)</code>.</div></div>
+
+<h3>5.2 Consulta del estudiante (online)</h3>
+<div class="flow-step"><div class="num">1</div><div class="body"><strong>Frontend</strong> envía <code>POST /chat</code> con <code>{ message, topic_order, session_id }</code>.</div></div>
+<div class="flow-step"><div class="num">2</div><div class="body"><strong>FastAPI</strong> valida JWT, carga historia desde Postgres, invoca LangGraph con el state inicial.</div></div>
+<div class="flow-step"><div class="num">3</div><div class="body"><strong>LangGraph</strong> ejecuta nodos. <code>retrieve_context</code> filtra Qdrant por <code>topic_order ≤ N</code>.</div></div>
+<div class="flow-step"><div class="num">4</div><div class="body"><strong>LLM</strong> recibe system prompt socrático + chunks recuperados + historia. Genera pregunta o pista.</div></div>
+<div class="flow-step"><div class="num">5</div><div class="body"><strong>Respuesta streamed</strong> vía SSE al frontend. Historia persistida en Postgres.</div></div>
+
+<h2>6. Modelo de datos (SQLite)</h2>
+
+<pre><code>users(id, email, hashed_password, name, role, created_at)   # role: student | professor
+topics(id, name, description, topic_order, is_active)
+sessions(id, user_id, current_topic_order, created_at, updated_at)
+messages(id, session_id, role, content, created_at)
+understanding_log(id, session_id, user_id, topic_order, score, intent, created_at)</code></pre>
+
+<p style="color:var(--muted);font-size:0.9rem;">En el prototipo es una sola materia (Bases de Datos 2), por lo que no hay tabla <code>materias</code>. Los PDFs no se persisten en un registry: se procesan al subirlos y los vectores quedan en Qdrant. <code>understanding_log</code> alimenta las métricas de <code>GET /chat/progress</code> y el modal "Mi progreso".</p>
+
+<h2>7. Estructura de carpetas sugerida</h2>
+
+<pre><code>tesis/
+├── backend/
+│   ├── app/
+│   │   ├── main.py                # FastAPI entry
+│   │   ├── api/
+│   │   │   ├── chat.py            # /chat SSE + /chat/progress (métricas)
+│   │   │   ├── topics.py
+│   │   │   ├── auth.py            # JWT + roles (require_professor)
+│   │   │   └── admin.py           # backoffice profesor (autorizado por rol)
+│   │   ├── agent/
+│   │   │   ├── graph.py           # LangGraph: retrieve→classify→routing
+│   │   │   ├── nodes.py           # nodos del agente + should_route
+│   │   │   ├── prompts.py         # BASE_RULES + prompts por nodo
+│   │   │   └── state.py
+│   │   ├── rag/
+│   │   │   ├── retriever.py       # Qdrant con filtro topic_order
+│   │   │   ├── embeddings.py      # sentence-transformers local
+│   │   │   └── ingestion.py       # PDF → chunks → embed → Qdrant
+│   │   ├── db/
+│   │   │   ├── models.py          # SQLAlchemy (User+rol, …, UnderstandingLog)
+│   │   │   └── database.py        # engine SQLite + create_tables
+│   │   └── config.py
+│   ├── scripts/
+│   │   └── ingest_pdfs.py
+│   └── pyproject.toml
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatWindow.tsx
+│   │   │   ├── TopicSelector.tsx
+│   │   │   ├── MessageBubble.tsx
+│   │   │   ├── Backoffice.tsx     # panel profesor
+│   │   │   └── ProgressView.tsx   # "Mi progreso"
+│   │   ├── hooks/useChat.ts       # SSE consumer
+│   │   ├── api/client.ts
+│   │   └── App.tsx
+│   └── package.json
+├── docs/
+│   └── arquitectura.html          # este archivo
+└── docker-compose.yml             # Qdrant local (SQLite no usa contenedor)</code></pre>
+
+<h2>8. Prompts (esqueleto)</h2>
+
+<p>Un bloque <code>BASE_RULES</code> compartido por todos los prompts del tutor, más un prompt por nodo. El clasificador usa un prompt aparte que devuelve JSON.</p>
+
+<pre><code># BASE_RULES (compartido)
+- Nunca menciones PDF / material / contexto / citas [n]: el conocimiento es tuyo.
+- Nunca preguntes sobre el acto de aprender; preguntá sobre la materia.
+- Español cálido y conciso; variá el fraseo.
+- No inventes; si algo no es de la materia, decilo.
+
+# CLASSIFY_SYSTEM (modelo 8B) → JSON
+{"intent": "...", "understanding": 0, "stuck": false, "wants_answer": false}
+
+# SOCRATIC_SYSTEM (conceptos/problemas)
+Guiá con UNA pregunta foco. Escalera: abierta → específica → analogía.
+Calibrá a los temas ya vistos ({covered_topics}). Confirmá cuando acierte.
+
+# REVEAL_SYSTEM (válvula de escape)
+Da la respuesta con el porqué, al nivel del alumno, y cerrá con una
+pregunta breve de verificación de comprensión.
+
+CONOCIMIENTO DISPONIBLE (solo temas 1..{N}, usado como propio):
+{context}</code></pre>
+
+<h2>9. Riesgos y mitigaciones</h2>
+
+<table>
+  <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
+  <tbody>
+    <tr><td>LLM mezcla orientación con socrático y rechaza preguntas factuales</td><td>Routing por intención: el nodo <code>classify</code> separa orientación (respuesta directa) de conceptos (socrático). Determinista en código.</td></tr>
+    <tr><td>El modelo filtra la mecánica interna ("¿leo el PDF [6]?")</td><td><code>BASE_RULES</code> prohíbe mencionar material/citas; el contexto se pasa como texto plano sin índices ni etiquetas.</td></tr>
+    <tr><td>Chunks fuera de tema pasan el filtro por error en metadata</td><td>Cada chunk se indexa con <code>topic_order</code>; el retriever filtra <code>≤ N</code> a nivel de query en Qdrant.</td></tr>
+    <tr><td>Costo / cuota del LLM</td><td>Groq free tier · modelo 8B barato para <code>classify</code>, 70B solo para la respuesta del tutor.</td></tr>
+    <tr><td>Estudiante frustrado pidiendo respuesta directa</td><td>Válvula de escape (<code>reveal_answer</code>): tras varios intentos o pedido explícito, el bot da la respuesta con explicación y verifica comprensión. Evita loops.</td></tr>
+  </tbody>
+</table>
+
+<h2>10. Roadmap sugerido (tesis)</h2>
+
+<ol>
+  <li><strong>Sprint 1</strong> — Pipeline de ingestión + Qdrant funcionando con filtros. Validar manualmente.</li>
+  <li><strong>Sprint 2</strong> — LangGraph mínimo: retrieve → LLM → respuesta. Sin socrático aún.</li>
+  <li><strong>Sprint 3</strong> — Añadir nodos socráticos: <code>evaluate_understanding</code>, <code>ask_socratic_question</code>. Eval cualitativa con compañeros.</li>
+  <li><strong>Sprint 4</strong> — Frontend chat + selector de tema. SSE end-to-end.</li>
+  <li><strong>Sprint 5</strong> — Auth, persistencia de sesiones, observabilidad.</li>
+  <li><strong>Sprint 6</strong> — Pruebas con usuarios reales · métricas de aprendizaje (score de comprensión a lo largo del tiempo).</li>
+</ol>
+
+<div class="footer">
+  Documento de arquitectura · v1 · 2026-05-21
+</div>
+
+</div>
+</body>
+</html>

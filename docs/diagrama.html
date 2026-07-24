@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de Arquitectura — Asistente Socrático</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    background: #0f1419;
+    margin: 0;
+    padding: 2rem 1rem 3rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 {
+    color: #7dd3fc;
+    font-size: 1.7rem;
+    margin: 0 0 0.3rem;
+    text-align: center;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    color: #8b95a7;
+    font-size: 0.92rem;
+    margin: 0 0 2rem;
+    text-align: center;
+  }
+  svg { max-width: 100%; height: auto; display: block; }
+  .legend {
+    display: flex;
+    gap: 1.8rem;
+    margin-top: 1.4rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #8b95a7;
+    font-size: 0.82rem;
+  }
+  .leg { width: 30px; border: 0; }
+</style>
+</head>
+<body>
+
+<h1>Asistente Socrático de Estudio</h1>
+<p class="subtitle">Diagrama de arquitectura del sistema</p>
+
+<svg viewBox="0 0 880 510" xmlns="http://www.w3.org/2000/svg" width="880">
+<defs>
+  <!-- Arrow markers -->
+  <marker id="ab" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto-start-reverse">
+    <path d="M0,0 L0,6 L6,3 z" fill="#4f9eff"/>
+  </marker>
+  <marker id="ag" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto-start-reverse">
+    <path d="M0,0 L0,6 L6,3 z" fill="#4ade80"/>
+  </marker>
+  <marker id="ay" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto-start-reverse">
+    <path d="M0,0 L0,6 L6,3 z" fill="#fbbf24"/>
+  </marker>
+  <marker id="am" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto-start-reverse">
+    <path d="M0,0 L0,6 L6,3 z" fill="#6b7280"/>
+  </marker>
+
+  <!-- Gradients -->
+  <linearGradient id="gb" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#1e3a5f"/>
+    <stop offset="100%" stop-color="#132540"/>
+  </linearGradient>
+  <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#163825"/>
+    <stop offset="100%" stop-color="#0e2318"/>
+  </linearGradient>
+  <linearGradient id="gp" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#28144a"/>
+    <stop offset="100%" stop-color="#1c0e35"/>
+  </linearGradient>
+  <linearGradient id="gc" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#162d48"/>
+    <stop offset="100%" stop-color="#0c1a2e"/>
+  </linearGradient>
+  <linearGradient id="gs" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#101820"/>
+    <stop offset="100%" stop-color="#0c1218"/>
+  </linearGradient>
+
+  <!-- Glow filter for Internet circle -->
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- BACKGROUND                                      -->
+<!-- ═══════════════════════════════════════════════ -->
+<rect width="880" height="510" fill="#0c1118" rx="14"/>
+
+<!-- Subtle dot grid background -->
+<pattern id="dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+  <circle cx="1" cy="1" r="0.8" fill="#1e2a38"/>
+</pattern>
+<rect width="880" height="510" fill="url(#dots)" rx="14" opacity="0.7"/>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ZONE LABELS                                     -->
+<!-- ═══════════════════════════════════════════════ -->
+<text x="105" y="32" text-anchor="middle" fill="#4f9eff" font-size="9" font-family="sans-serif"
+  font-weight="bold" letter-spacing="1.5" opacity="0.8">ALMACENAMIENTO</text>
+
+<text x="316" y="46" text-anchor="middle" fill="#4ade80" font-size="9" font-family="sans-serif"
+  font-weight="bold" letter-spacing="1.5" opacity="0.8">SERVIDOR BACKEND</text>
+
+<text x="750" y="32" text-anchor="middle" fill="#4f9eff" font-size="9" font-family="sans-serif"
+  font-weight="bold" letter-spacing="1.5" opacity="0.8">CLIENTES</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 1: PostgreSQL                         -->
+<!-- ═══════════════════════════════════════════════ -->
+<rect x="28" y="46" width="154" height="84" rx="9" fill="url(#gb)" stroke="#4f9eff" stroke-width="1.5"/>
+<text x="105" y="74" text-anchor="middle" font-size="22">🗄️</text>
+<text x="105" y="96" text-anchor="middle" fill="#e5e9f0" font-size="12.5" font-weight="bold" font-family="sans-serif">SQLite</text>
+<text x="105" y="114" text-anchor="middle" fill="#8b95a7" font-size="10" font-family="sans-serif">Usuarios · Sesiones · Progreso</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 2: Qdrant                             -->
+<!-- ═══════════════════════════════════════════════ -->
+<rect x="28" y="174" width="154" height="84" rx="9" fill="url(#gb)" stroke="#4f9eff" stroke-width="1.5"/>
+<text x="105" y="202" text-anchor="middle" font-size="22">🔍</text>
+<text x="105" y="224" text-anchor="middle" fill="#e5e9f0" font-size="12.5" font-weight="bold" font-family="sans-serif">Qdrant</text>
+<text x="105" y="242" text-anchor="middle" fill="#8b95a7" font-size="10" font-family="sans-serif">Vectores · Filtro por tema</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 3: Ingestion Pipeline (offline)       -->
+<!-- ═══════════════════════════════════════════════ -->
+<rect x="22" y="384" width="166" height="104" rx="9" fill="url(#gs)" stroke="#4b5563" stroke-width="1.5" stroke-dasharray="7,4"/>
+<text x="105" y="428" text-anchor="middle" font-size="20">📄</text>
+<text x="105" y="452" text-anchor="middle" fill="#d1d5db" font-size="11" font-family="sans-serif" font-weight="bold">Documentos por tema</text>
+<text x="105" y="470" text-anchor="middle" fill="#4ade80" font-size="10" font-family="sans-serif">→ indexar en Qdrant</text>
+
+<!-- Arrow: Ingestion → Qdrant (vertical dashed) -->
+<line x1="105" y1="384" x2="105" y2="261" stroke="#4b5563" stroke-width="1.5"
+  stroke-dasharray="5,4" marker-start="url(#am)" marker-end="url(#am)"/>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 4: Backend Server                     -->
+<!-- ═══════════════════════════════════════════════ -->
+<!-- Outer server box -->
+<rect x="218" y="56" width="196" height="200" rx="11" fill="#0d161f" stroke="#4ade80" stroke-width="2"/>
+
+<!-- FastAPI inner -->
+<rect x="230" y="68" width="172" height="64" rx="8" fill="url(#gg)" stroke="#4ade80" stroke-width="1"/>
+<text x="316" y="92" text-anchor="middle" fill="#e5e9f0" font-size="13.5" font-weight="bold" font-family="sans-serif">⚡ FastAPI</text>
+<text x="316" y="111" text-anchor="middle" fill="#86efac" font-size="10.5" font-family="sans-serif">API REST · SSE Streaming</text>
+<text x="316" y="126" text-anchor="middle" fill="#4b5563" font-size="9.5" font-family="sans-serif">Python 3.11+</text>
+
+<!-- LangGraph inner -->
+<rect x="230" y="142" width="172" height="92" rx="8" fill="url(#gp)" stroke="#a78bfa" stroke-width="1"/>
+<text x="316" y="180" text-anchor="middle" fill="#e5e9f0" font-size="13.5" font-weight="bold" font-family="sans-serif">🧠 LangGraph</text>
+<text x="316" y="200" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-family="sans-serif">Agente Socrático</text>
+<text x="316" y="218" text-anchor="middle" fill="#8b95a7" font-size="10" font-family="sans-serif">Retrieve → Clasificar → Responder</text>
+
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- CONNECTIONS: Storage → Backend                  -->
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PostgreSQL → Backend -->
+<line x1="182" y1="84" x2="218" y2="118" stroke="#4f9eff" stroke-width="1.5" marker-start="url(#ab)" marker-end="url(#ab)"/>
+<text x="186" y="100" fill="#4f9eff" font-size="9.5" font-family="sans-serif">SQL</text>
+
+<!-- Qdrant → Backend -->
+<line x1="182" y1="218" x2="218" y2="200" stroke="#4f9eff" stroke-width="1.5" marker-start="url(#ab)" marker-end="url(#ab)"/>
+<text x="183" y="213" fill="#4f9eff" font-size="9.5" font-family="sans-serif">Vector</text>
+<text x="183" y="225" fill="#4f9eff" font-size="9.5" font-family="sans-serif">Search</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 5: Internet Cloud (center hub)        -->
+<!-- ═══════════════════════════════════════════════ -->
+<!-- Outer glow ring -->
+<circle cx="537" cy="300" r="80" fill="none" stroke="#4f9eff" stroke-width="0.5" opacity="0.2"/>
+<!-- Main circle -->
+<circle cx="537" cy="300" r="70" fill="url(#gc)" stroke="#4f9eff" stroke-width="2" filter="url(#glow)"/>
+<!-- Inner detail ring -->
+<circle cx="537" cy="300" r="62" fill="none" stroke="#4f9eff" stroke-width="0.5" opacity="0.35"/>
+<text x="537" y="312" text-anchor="middle" font-size="32">🌐</text>
+<text x="537" y="343" text-anchor="middle" fill="#e5e9f0" font-size="12.5" font-weight="bold" font-family="sans-serif">INTERNET</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- CONNECTION: Backend → Internet (HTTPS/SSE)      -->
+<!-- ═══════════════════════════════════════════════ -->
+<line x1="414" y1="216" x2="476" y2="268" stroke="#4ade80" stroke-width="2" marker-start="url(#ag)" marker-end="url(#ag)"/>
+<text x="418" y="252" fill="#4ade80" font-size="10" font-family="sans-serif">HTTPS</text>
+<text x="418" y="265" fill="#4ade80" font-size="10" font-family="sans-serif">+ SSE</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 6: LLM API                           -->
+<!-- ═══════════════════════════════════════════════ -->
+<rect x="648" y="42" width="204" height="84" rx="9" fill="url(#gp)" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="750" y="72" text-anchor="middle" font-size="22">🤖</text>
+<text x="750" y="99" text-anchor="middle" fill="#e5e9f0" font-size="12" font-weight="bold" font-family="sans-serif">Large Language Model</text>
+
+<!-- CONNECTION: Backend → LLM API (curved, dashed yellow) -->
+<path d="M 388,68 C 490,12 582,28 648,68"
+  stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6,4" fill="none" marker-start="url(#ay)" marker-end="url(#ay)"/>
+<text x="516" y="18" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="sans-serif">API Call (HTTPS)</text>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COMPONENT 7: PWA (única app, todos los dispositivos) -->
+<!-- ═══════════════════════════════════════════════ -->
+<rect x="648" y="250" width="204" height="120" rx="11" fill="url(#gb)" stroke="#4f9eff" stroke-width="2"/>
+
+<!-- Fila de dispositivos: la misma app en todos -->
+<text x="700" y="292" text-anchor="middle" font-size="24">💻</text>
+<text x="750" y="292" text-anchor="middle" font-size="24">📱</text>
+<text x="800" y="292" text-anchor="middle" font-size="22">🖥️</text>
+
+<text x="750" y="324" text-anchor="middle" fill="#e5e9f0" font-size="14" font-weight="bold" font-family="sans-serif">PWA · React</text>
+<text x="750" y="343" text-anchor="middle" fill="#8b95a7" font-size="10" font-family="sans-serif">Una sola app · navegador o instalable</text>
+<text x="750" y="358" text-anchor="middle" fill="#8b95a7" font-size="10" font-family="sans-serif">Chat + Selector de Tema + Panel Profesor</text>
+
+<!-- CONNECTION: Internet → PWA -->
+<line x1="607" y1="300" x2="648" y2="300" stroke="#4f9eff" stroke-width="1.5" marker-start="url(#ab)" marker-end="url(#ab)"/>
+
+</svg>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="leg" style="border-top: 2.5px solid #4ade80;"></div>
+    Flujo principal (HTTPS/SSE)
+  </div>
+  <div class="legend-item">
+    <div class="leg" style="border-top: 2.5px solid #4f9eff;"></div>
+    Datos / respuesta al cliente
+  </div>
+  <div class="legend-item">
+    <div class="leg" style="border-top: 2.5px dashed #fbbf24;"></div>
+    API Call externa (LLM)
+  </div>
+  <div class="legend-item">
+    <div class="leg" style="border-top: 2.5px dashed #6b7280;"></div>
+    Pipeline offline (indexación)
+  </div>
+</div>
+
+</body>
+</html>

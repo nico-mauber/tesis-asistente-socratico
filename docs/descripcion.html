@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente Socrático de Estudio — ¿Qué es y para qué sirve?</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2028;
+    --panel-2: #232b36;
+    --accent: #4f9eff;
+    --accent-2: #7dd3fc;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --text: #e5e9f0;
+    --muted: #8b95a7;
+    --border: #2d3748;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    margin: 0;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+  }
+  .hero .emoji { font-size: 4rem; }
+  .hero h1 {
+    font-size: 2.4rem;
+    margin: 0.8rem 0 0.4rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .lead {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Sections */
+  h2 {
+    font-size: 1.6rem;
+    margin: 3rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+    color: var(--accent-2);
+  }
+  h3 {
+    font-size: 1.1rem;
+    color: var(--text);
+    margin: 1.8rem 0 0.5rem;
+  }
+  p { margin: 0.6rem 0 1rem; }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+  .card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .card h4 { margin: 0 0 0.4rem; color: var(--accent-2); font-size: 1rem; }
+  .card p { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+  /* Problem/Solution blocks */
+  .problem {
+    background: rgba(248, 113, 113, 0.07);
+    border-left: 4px solid #f87171;
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .solution {
+    background: rgba(74, 222, 128, 0.07);
+    border-left: 4px solid var(--ok);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+  }
+  .problem strong { color: #f87171; }
+  .solution strong { color: var(--ok); }
+
+  /* Highlight quote */
+  .quote {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    font-size: 1.15rem;
+    color: var(--text);
+    text-align: center;
+    font-style: italic;
+  }
+  .quote .author { display: block; margin-top: 0.8rem; color: var(--muted); font-size: 0.85rem; font-style: normal; }
+
+  /* Comparison table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.93rem;
+  }
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--panel-2);
+    color: var(--accent-2);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+  }
+  .check { color: var(--ok); font-weight: bold; }
+  .cross { color: #f87171; font-weight: bold; }
+
+  /* Scenario step-by-step */
+  .scenario {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .scenario h4 { color: var(--accent-2); margin: 0 0 1.2rem; }
+  .step {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+  .step .bubble {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .student .bubble { background: rgba(79, 158, 255, 0.15); border: 1.5px solid var(--accent); }
+  .bot .bubble { background: rgba(74, 222, 128, 0.12); border: 1.5px solid var(--ok); }
+  .step .msg { flex: 1; padding: 0.6rem 0.9rem; border-radius: 8px; font-size: 0.93rem; }
+  .student .msg { background: rgba(79, 158, 255, 0.08); }
+  .bot .msg { background: rgba(74, 222, 128, 0.06); }
+  .step .label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.3rem; }
+
+  /* Topic filter diagram */
+  .topic-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+    justify-content: center;
+  }
+  .topic-box {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 2px solid;
+  }
+  .topic-box.active { background: rgba(74, 222, 128, 0.12); border-color: var(--ok); color: var(--ok); }
+  .topic-box.locked { background: rgba(248, 113, 113, 0.06); border-color: #f87171; color: #f87171; opacity: 0.5; }
+  .topic-box.selected { background: rgba(79, 158, 255, 0.15); border-color: var(--accent); color: var(--accent); }
+  .arrow { color: var(--muted); font-size: 1.2rem; }
+
+  /* Feature list */
+  .feature-list { list-style: none; padding: 0; margin: 1rem 0; }
+  .feature-list li {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .feature-list li:last-child { border-bottom: none; }
+  .feature-list .icon { font-size: 1.3rem; flex-shrink: 0; }
+  .feature-list .desc strong { color: var(--accent-2); display: block; margin-bottom: 0.15rem; }
+  .feature-list .desc span { color: var(--muted); font-size: 0.9rem; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+
+  hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <div class="emoji">🎓</div>
+  <h1>Asistente Socrático de Estudio</h1>
+  <p class="lead">Un tutor inteligente que te ayuda a aprender de verdad — no te da las respuestas, te guía para que las encuentres vos.</p>
+</div>
+
+<h2>El problema</h2>
+
+<p>Estudiar una materia difícil suele seguir siempre el mismo patrón: el estudiante lee, subraya, memoriza, y cuando llega el examen... recuerda poco o no sabe aplicar lo aprendido. <strong>Memorizar no es lo mismo que entender.</strong></p>
+
+<div class="problem">
+  <strong>Problema 1 — Estudio pasivo.</strong> Leer apuntes o ver videos no garantiza comprensión profunda. El cerebro retiene mucho más cuando tiene que <em>construir</em> el conocimiento activamente.
+</div>
+
+<div class="problem">
+  <strong>Problema 2 — Sin retroalimentación real.</strong> Cuando un estudiante lee solo, nadie le dice si entendió bien o si tiene un concepto mal armado. Los errores se consolidan sin que nadie los corrija.
+</div>
+
+<div class="problem">
+  <strong>Problema 3 — El tutor humano es escaso y caro.</strong> Tener acceso a un buen tutor que te haga preguntas, te escuche y te guíe uno a uno no es posible para la mayoría de los estudiantes.
+</div>
+
+<div class="problem">
+  <strong>Problema 4 — Saltar etapas.</strong> Los contenidos de una materia suelen ser acumulativos: para entender el tema 3, antes tenés que tener claro el 1 y el 2. Sin una guía, el estudiante a veces intenta avanzar sin bases sólidas.
+</div>
+
+<h2>La solución propuesta</h2>
+
+<p>Este proyecto es un <strong>chatbot de estudio</strong> que actúa como tutor personal para una materia específica. No es un buscador ni un copiador de respuestas: es un asistente que usa el método socrático para hacer que el estudiante piense.</p>
+
+<div class="quote">
+  "Yo no sé nada, pero sé hacer las preguntas correctas para que vos llegues a la respuesta."
+  <span class="author">— Sócrates (aprox. 470 a.C.)</span>
+</div>
+
+<p>El método socrático consiste en guiar a alguien hacia el conocimiento a través de preguntas, en vez de darle directamente la respuesta. Es la forma más efectiva de aprendizaje activo que se conoce. Este agente lo aplica de forma automática, disponible las 24 horas.</p>
+
+<h2>¿Cómo funciona para el estudiante?</h2>
+
+<div class="card-grid">
+  <div class="card">
+    <div class="icon">📚</div>
+    <h4>1. Elegís la materia y el tema</h4>
+    <p>El bot está configurado para una materia. Vos elegís hasta qué tema querés estudiar hoy.</p>
+  </div>
+  <div class="card">
+    <div class="icon">💬</div>
+    <h4>2. Conversás libremente</h4>
+    <p>Hacés preguntas, compartís lo que entendiste o lo que no. El bot te responde en lenguaje natural.</p>
+  </div>
+  <div class="card">
+    <div class="icon">🤔</div>
+    <h4>3. El bot te devuelve preguntas</h4>
+    <p>En vez de darte la respuesta, te pregunta: "¿Por qué pensás que es así?" o "¿Qué pasa si cambiás este factor?"</p>
+  </div>
+  <div class="card">
+    <div class="icon">💡</div>
+    <h4>4. Llegás vos a la respuesta</h4>
+    <p>Cuando el bot nota que entendiste, lo confirma y te propone profundizar o avanzar.</p>
+  </div>
+</div>
+
+<h2>La característica central: conocimiento acumulativo</h2>
+
+<p>Los temas de una materia no son independientes. Aprender bien el tema 2 requiere haber consolidado el tema 1. Este agente respeta esa lógica de forma estricta.</p>
+
+<p>Cuando elegís estudiar el <strong>Tema 2</strong>, el bot tiene acceso al material de los temas 1 y 2 — y solo esos. No puede "espiar" el material de los temas 3 o 4 que vendrán después.</p>
+
+<div class="topic-diagram">
+  <div class="topic-box active">Tema 1 ✓</div>
+  <div class="arrow">→</div>
+  <div class="topic-box selected">Tema 2 (estudiando)</div>
+  <div class="arrow">→</div>
+  <div class="topic-box locked">Tema 3 🔒</div>
+  <div class="arrow">→</div>
+  <div class="topic-box locked">Tema 4 🔒</div>
+</div>
+
+<p style="text-align: center; color: var(--muted); font-size: 0.9rem;">El bot solo puede usar documentos de los temas desbloqueados. No por una promesa — es una restricción técnica real.</p>
+
+<p>Esto tiene dos beneficios concretos:</p>
+<ul>
+  <li><strong>El bot no puede confundirte</strong> con conceptos que todavía no corresponde ver.</li>
+  <li><strong>Las explicaciones siempre parten de lo que ya sabés</strong>, no de referencias a material futuro.</li>
+</ul>
+
+<h2>Conversación de ejemplo</h2>
+
+<div class="scenario">
+  <h4>📖 Contexto: Materia de Cálculo · Estudiando Tema 2: Derivadas</h4>
+
+  <div class="step student">
+    <div class="bubble">👤</div>
+    <div class="msg">
+      <div class="label">Estudiante</div>
+      No entiendo para qué sirve la derivada de una función.
+    </div>
+  </div>
+
+  <div class="step bot">
+    <div class="bubble">🤖</div>
+    <div class="msg">
+      <div class="label">Asistente</div>
+      Buena pregunta. Pensemos desde lo que ya sabés. Si graficás la función y dibujás dos puntos muy cercanos en la curva, ¿qué te dice la recta que los une sobre cómo se comporta la función en ese tramo?
+    </div>
+  </div>
+
+  <div class="step student">
+    <div class="bubble">👤</div>
+    <div class="msg">
+      <div class="label">Estudiante</div>
+      Mmm... supongo que me dice si sube o baja?
+    </div>
+  </div>
+
+  <div class="step bot">
+    <div class="bubble">🤖</div>
+    <div class="msg">
+      <div class="label">Asistente</div>
+      Exacto, te habla de la "inclinación". Ahora, ¿qué creés que pasa con esa recta si acercás los dos puntos cada vez más hasta que casi se tocan? ¿La inclinación cambia?
+    </div>
+  </div>
+
+  <div class="step student">
+    <div class="bubble">👤</div>
+    <div class="msg">
+      <div class="label">Estudiante</div>
+      Creo que se aproxima a la inclinación exacta de la curva en ese punto.
+    </div>
+  </div>
+
+  <div class="step bot">
+    <div class="bubble">🤖</div>
+    <div class="msg">
+      <div class="label">Asistente</div>
+      Muy bien. Eso que acabás de describir <em>es</em> la derivada. ¿Podés ahora, con tus palabras, decir qué mide la derivada de una función en un punto?
+    </div>
+  </div>
+</div>
+
+<p>Notar que el bot nunca dijo "la derivada es la pendiente de la recta tangente". <strong>Hizo que el estudiante llegara a esa conclusión solo.</strong> Eso es lo que genera comprensión duradera.</p>
+
+<p style="color: var(--muted); font-size: 0.95rem;">El agente también sabe cuándo <em>no</em> ser socrático: si le preguntás algo de orientación (los objetivos del curso, el temario) responde directo, y si te trabás de verdad o pedís la respuesta, te la da con explicación y luego verifica que la hayas entendido. La guía socrática es el modo por defecto, no una camisa de fuerza.</p>
+
+<h2>Diferencias con otras herramientas</h2>
+
+<table>
+  <thead>
+    <tr><th>Herramienta</th><th>¿Da la respuesta directo?</th><th>¿Usa el material de la materia?</th><th>¿Respeta el orden de temas?</th><th>¿Evalúa comprensión?</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ChatGPT / Gemini genérico</td>
+      <td class="check">Sí, siempre</td>
+      <td class="cross">No</td>
+      <td class="cross">No</td>
+      <td class="cross">No</td>
+    </tr>
+    <tr>
+      <td>Buscador / Google</td>
+      <td class="check">Sí</td>
+      <td class="cross">No</td>
+      <td class="cross">No</td>
+      <td class="cross">No</td>
+    </tr>
+    <tr>
+      <td>Apuntes / libros</td>
+      <td>Pasivo</td>
+      <td class="check">Sí</td>
+      <td class="check">Sí</td>
+      <td class="cross">No</td>
+    </tr>
+    <tr>
+      <td>Tutor humano</td>
+      <td>Depende del tutor</td>
+      <td class="check">Si fue bien preparado</td>
+      <td class="check">Si fue bien preparado</td>
+      <td class="check">Sí</td>
+    </tr>
+    <tr style="background: rgba(79, 158, 255, 0.05);">
+      <td><strong>Este agente</strong></td>
+      <td class="cross"><strong>No — guía socráticamente</strong></td>
+      <td class="check"><strong>Sí, solo apuntes de la materia</strong></td>
+      <td class="check"><strong>Sí, restricción técnica real</strong></td>
+      <td class="check"><strong>Sí, en cada respuesta</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>¿Qué necesita para funcionar?</h2>
+
+<ul class="feature-list">
+  <li>
+    <span class="icon">📄</span>
+    <div class="desc">
+      <strong>Los apuntes/PDFs de la materia</strong>
+      <span>Un usuario con rol <em>profesor</em> sube los documentos organizados por tema desde su panel. El sistema los procesa automáticamente (los fragmenta, vectoriza e indexa) y los prepara para ser consultados.</span>
+    </div>
+  </li>
+  <li>
+    <span class="icon">🌐</span>
+    <div class="desc">
+      <strong>Conexión a internet</strong>
+      <span>El bot funciona desde el navegador, sin instalar nada. El estudiante entra, selecciona el tema y empieza a conversar.</span>
+    </div>
+  </li>
+  <li>
+    <span class="icon">🔐</span>
+    <div class="desc">
+      <strong>Cuenta de usuario (con rol)</strong>
+      <span>Hay dos tipos de usuario: <em>alumno</em> (solo chat) y <em>profesor</em> (chat + panel para gestionar temas y PDFs). Cada uno tiene su sesión; el historial y el progreso de comprensión se guardan para retomar donde dejó.</span>
+    </div>
+  </li>
+</ul>
+
+<h2>¿Por qué es relevante como proyecto académico?</h2>
+
+<div class="panel">
+  Este proyecto combina tres áreas activas de investigación y desarrollo:
+  <br><br>
+  <strong>1. Inteligencia Artificial aplicada a la educación (AIEd).</strong> La personalización del aprendizaje con IA es uno de los campos de mayor crecimiento en tecnología educativa. Reemplazar el modelo de "IA que da respuestas" por "IA que guía" es un diferenciador significativo.
+  <br><br>
+  <strong>2. Recuperación de información con contexto delimitado (RAG).</strong> El sistema no inventa información: solo responde basándose en el material real de la materia. Esto elimina "alucinaciones" del modelo y garantiza respuestas académicamente correctas.
+  <br><br>
+  <strong>3. Diseño pedagógico computacional.</strong> La implementación del método socrático como comportamiento de un agente requiere pensar formalmente cómo se modela la comprensión del estudiante y cómo se decide cuándo guiar versus cuándo confirmar.
+</div>
+
+<h2>Resumen en una oración</h2>
+
+<div class="quote">
+  Un tutor disponible las 24 horas que conoce los apuntes de tu materia, respeta el orden en que debés aprender los temas, y en vez de darte las respuestas, te hace las preguntas correctas para que llegues a ellas por tu cuenta.
+</div>
+
+<div class="footer">
+  Documento descriptivo · Asistente Socrático de Estudio · 2026-05-21
+</div>
+
+</div>
+</body>
+</html>

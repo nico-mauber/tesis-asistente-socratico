@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.local
+*.key
+
+# Python
+backend/venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Base de datos local
+*.db
+*.sqlite
+*.sqlite3
+
+# Qdrant / Docker volumes
+qdrant_storage/
+
+# Modelos de embeddings cacheados
+.cache/
+models/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
